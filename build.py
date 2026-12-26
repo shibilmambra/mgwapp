@@ -1,170 +1,192 @@
-import art
-M = "https://mgwksa.com/"
-def IMG(path, alt="", cls=""):
-    # local copy first (img/mgw/<same path>), falls back to the mgwksa.com original until images are self-hosted
-    return (f'<img src="img/mgw/{path}" alt="{alt}" class="{cls}" loading="lazy" '
-            f'onerror="if(!this.dataset.f){{this.dataset.f=1;this.src=\'{M}{path}\'}}else{{this.style.visibility=\'hidden\'}}">')
-CI = lambda silver=False: f'<svg class="ci" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="url(#{"sC" if silver else "gC"})"/><circle cx="16" cy="16" r="10" fill="none" stroke="{"#8c949b" if silver else "#a8661a"}" stroke-opacity=".55" stroke-width="1.5"/></svg>'
-COINPRICE = lambda silver=False: f'<svg viewBox="0 0 34 42"><ellipse cx="17" cy="21" rx="12" ry="19" fill="url(#{"sC" if silver else "gC"})" stroke="{"#8c949b" if silver else "#a8661a"}" stroke-opacity=".5"/><ellipse cx="17" cy="21" rx="7" ry="13" fill="none" stroke="{"#8c949b" if silver else "#a8661a"}" stroke-opacity=".45"/></svg>'
+import art, art2, os, glob
+
+PLAN = "Gold Bloom"          # <- renamed SIP plan (was G-Miles). Change here to rename everywhere.
+PLAN_FILE = "gold-bloom.html"
+STATS = [("Đ21M+","In gold and silver sold"),("50,000+","Savers across the UAE"),("24K","Certified 999.9 pure gold"),("100%","Insured and Shariah compliant")]   # from team design: VERIFY before launch
+REVIEWS = []   # add {"name","city","text","stars"} items to show the customer-reviews section (left empty on purpose: no invented testimonials)
+
+PARTNERS = [
+ dict(key="caratore", name="Caratore", url="https://caratore.ae/", logo="https://caratore.ae/cdn/shop/files/logo-dark.svg",
+      tag="Designed to be desired. Meant to be owned.", blurb="Redeem your gold into Caratore fine jewellery in the UAE.",
+      pics=["https://caratore.ae/cdn/shop/files/Pendent453.2x566.5-03.png","https://caratore.ae/cdn/shop/files/Ring_453.2_x_566.5-01.png","https://caratore.ae/cdn/shop/files/Ring453.2x566.5-03.png"]),
+ dict(key="regal", dark=True, name="Regal Gold & Diamonds", url="https://regalgoldanddiamonds.com/", logo="https://regalgoldanddiamonds.com/assets/images/regal_gold_top_logo.png",
+      tag="Where gold feels made for you.", blurb="Turn your digital gold into Regal's premium gold jewellery, coins and bars in Saudi Arabia.",
+      pics=["https://regalgoldanddiamonds.com/assets/images/MEHRAB_800x600.png","https://regalgoldanddiamonds.com/assets/images/DIA_800x600.png","https://regalgoldanddiamonds.com/assets/images/CIARA_800x600.png"]),
+ dict(key="hira", name="Hira Gold & Diamonds", url="https://hiragoldanddiamonds.com/", logo="img/partners/hira-logo.png",
+      tag="Where beauty meets legacy.", blurb="Redeem your gold for Hira necklaces, rings, pendants and bangles.",
+      pics=["https://hiragoldanddiamonds.com/wp-content/uploads/2024/11/Rectangle-6.png","https://hiragoldanddiamonds.com/wp-content/uploads/2024/11/Rectangle-5.png","https://hiragoldanddiamonds.com/wp-content/uploads/2024/11/Rectangle-4-1.png"]),
+]
+STRIP = [("Link Lumiere","Caratore","https://caratore.ae/cdn/shop/files/Pendent453.2x566.5-03.png"),("Rose Link","Caratore","https://caratore.ae/cdn/shop/files/Ring_453.2_x_566.5-01.png"),
+ ("Mehrab","Regal","https://regalgoldanddiamonds.com/assets/images/MEHRAB_800x600.png"),("Twin Frame","Caratore","https://caratore.ae/cdn/shop/files/Ring453.2x566.5-03.png"),
+ ("Necklace","Hira","https://hiragoldanddiamonds.com/wp-content/uploads/2024/12/Rectangle-11.jpg"),("Serpentine","Caratore","https://caratore.ae/cdn/shop/files/Ring453.2x566.5-02.png"),
+ ("Dia","Regal","https://regalgoldanddiamonds.com/assets/images/DIA_800x600.png"),("Pendant","Hira","https://hiragoldanddiamonds.com/wp-content/uploads/2024/11/Rectangle-5.png"),
+ ("Lattice Pave","Caratore","https://caratore.ae/cdn/shop/files/Ring453.2x566.5-05.png"),("Ciara","Regal","https://regalgoldanddiamonds.com/assets/images/CIARA_800x600.png"),
+ ("Rings","Hira","https://hiragoldanddiamonds.com/wp-content/uploads/2024/11/Rectangle-6.png"),("Rose Chainline","Caratore","https://caratore.ae/cdn/shop/files/Ring453.2x566.5-06.png")]
+
+def PIMG(url, alt, cls="", fallback=None, hide=False):
+    """Partner image: local copy in img/partners/ first (get_partner_images.py), then the partner's own site; text fallback if both fail."""
+    if not url.startswith("http"):      # file supplied by the team, stored in the repo
+        fb0 = f"this.replaceWith(Object.assign(document.createElement('span'),{{className:'nologo',textContent:'{(fallback or alt).replace(chr(39),chr(8217))}'}}))"
+        return f'<img src="{url}" alt="{alt}" class="{cls}" loading="lazy" onerror="{fb0}">'
+    fn = "img/partners/" + url.split("//",1)[1].replace("/","_").split("?")[0]
+    fb = "this.style.visibility='hidden'" if hide else f"this.replaceWith(Object.assign(document.createElement('span'),{{className:'nologo',textContent:'{(fallback or alt).replace(chr(39),chr(8217))}'}}))"
+    return f'<img src="{fn}" alt="{alt}" class="{cls}" loading="lazy" onerror="if(!this.dataset.f){{this.dataset.f=1;this.src=\'{url}\'}}else{{{fb}}}">'
 
 def HEAD(title, desc):
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#f5f5f8">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="favicon-180.png"><link rel="manifest" href="site.webmanifest"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#1f3496">
+<link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="icon" href="favicon-192.png?v=3" sizes="192x192" type="image/png"><link rel="shortcut icon" href="favicon.ico?v=3"><link rel="apple-touch-icon" href="favicon-180.png?v=3"><link rel="manifest" href="site.webmanifest">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"></head><body>{art.DEFS}'''
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>{art.DEFS}{art2.SHARED}'''
 
 def header(active=""):
-    def L(h,t,k): return f'<li><a class="link{" on" if active==k else ""}" href="{h}">{t}</a></li>'
-    return f'''<header><div class="wrap nav"><a class="brand" href="index.html" aria-label="mgwapp home">{art.logo_mark()}<b>mgw<span>app</span></b></a>
-<nav aria-label="Main"><ul>{L("buy-gold.html","Buy Gold","g")}{L("buy-silver.html","Buy Silver","s")}{L("gmiles.html","G-Miles","m")}{L("about.html","About","a")}{L("redeem.html","Redeem","r")}
-<li><a class="btn btn-sm" href="get-started.html">Login / Sign Up</a></li></ul></nav>
-<div class="tools"><div class="market" role="group" aria-label="Country"><button data-cur="AED">UAE<i> · AED</i></button><button data-cur="SAR">KSA<i> · SAR</i></button></div><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></div></header>'''
+    root = "" if active == "home" else "index.html"
+    def L(h,t,k=""): return f'<li><a class="link{" on" if active==k else ""}" href="{h}">{t}</a></li>'
+    return f'''<header><div class="wrap nav"><a class="brand" href="index.html" aria-label="mgwapp home"><img class="logo" src="img/mgw-logo.png" alt="mgw - Manage | Gold | Wealth" width="146" height="46"></a>
+<nav aria-label="Main"><ul>{L(root+"#products","Gold &amp; Silver")}{L(PLAN_FILE,PLAN,"plan")}{L(root+"#how","How it works")}{L(root+"#faq","FAQ")}
+<li class="hide-lg"><button class="btn btn-black btn-sm" data-app>Get The App</button></li></ul></nav>
+<div class="tools"><span class="pill hide-sm">GOLD <b><span class="cur">AED</span> <span id="hg">—</span></b> <i>/g</i></span><span class="pill hide-sm">SILVER <b><span class="cur">AED</span> <span id="hs">—</span></b> <i>/g</i></span>
+<div class="market" role="group" aria-label="Country"><button data-cur="AED">UAE<i> · AED</i></button><button data-cur="SAR">KSA<i> · SAR</i></button></div><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></div></header>'''
 
-FOOT = '''<footer><div class="wrap"><div class="fgrid">
-<div><a class="brand" href="index.html">''' + art.logo_mark() + '''<b>mgw<span>app</span></b></a><p style="margin-top:14px;max-width:32ch">Gold purchases redefined. Buy, save and redeem gold and silver in the UAE and Saudi Arabia.</p>
-<div class="social"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Instagram">ig</a></div></div>
-<div><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="buy-gold.html">Buy Gold</a></li><li><a href="redeem.html">Redeem</a></li><li><a href="gmiles.html">G-Miles</a></li></ul></div>
-<div><h4>More</h4><ul><li><a href="terms-and-conditions.html">T&amp;C</a></li><li><a href="privacy-policy.html">Privacy policy</a></li><li><a href="blogs.html">Blogs</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="stores.html">Our Stores</a></li></ul></div>
-<div><h4>Contact</h4><ul><li><p>UAE: <a href="tel:+97142549088">+971 4 254 9088</a></p></li><li><p>KSA: <a href="tel:+966558821916">+966 55 882 1916</a></p></li><li><a href="mailto:support@mgwapp.com">support@mgwapp.com</a></li></ul></div></div>
-<p class="risk">Precious-metal prices go up and down and the value of your holdings can fall as well as rise. Nothing on this website is investment advice. Prices shown are indicative until confirmed at checkout.</p>
-<div class="legal"><span>© <span class="yr"></span> mgwapp. All rights reserved.</span><span>Dubai · Jeddah</span></div></div></footer>
+MODAL = '''<div class="modal" id="appmodal" role="dialog" aria-modal="true" aria-labelledby="amt"><div class="mbox"><button class="mx" aria-label="Close" data-close>×</button>
+<div id="am1"><h3 id="amt">Get the app</h3><p>Choose your country. We will take you to the right store for your phone.</p>
+<button class="opt" data-country="uae"><span class="fl">AE</span><div><b>United Arab Emirates</b><span>MyGoldWallet app · Dubai</span></div></button>
+<button class="opt" data-country="ksa"><span class="fl">SA</span><div><b>Saudi Arabia</b><span>MGW KSA app · Jeddah</span></div></button></div>
+<div id="am2" style="display:none"><button class="back" data-back>← Change country</button><h3 id="am2t">Download the app</h3><p>Open this page on your phone and we redirect you automatically, or pick your store:</p>
+<div class="stores"><a id="st-ios" href="#" rel="noopener">App Store<small>iPhone and iPad</small></a><a id="st-and" href="#" rel="noopener">Google Play<small>Android</small></a></div></div></div></div>'''
+
+FOOT = f'''{MODAL}<footer><div class="wrap"><div class="fgrid">
+<div><a class="brand" href="index.html"><img class="logo" src="img/mgw-logo-white.png" alt="mgw - Manage | Gold | Wealth" width="170" height="54"></a><p style="margin-top:14px;max-width:32ch">Real gold and silver, bought online. One wallet for everything.</p>
+<div class="social"><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="X">x</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="TikTok">tt</a><a href="#" aria-label="YouTube">yt</a></div></div>
+<div><h4>Explore</h4><ul><li><a href="index.html#products">Gold &amp; Silver</a></li><li><a href="{PLAN_FILE}">{PLAN}</a></li><li><a href="index.html#how">How it works</a></li><li><a href="index.html#faq">FAQ</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="terms-and-conditions.html">Terms &amp; Conditions</a></li><li><a href="privacy-policy.html">Privacy Policy</a></li></ul></div>
+<div><h4>Say hello</h4><ul><li><p>Dubai: <a href="tel:+97142549088">+971 4 254 9088</a></p></li><li><p>Saudi: <a href="tel:+966558821916">+966 55 882 1916</a></p></li><li><a href="mailto:support@mgwapp.com">support@mgwapp.com</a></li></ul></div></div>
+<p class="risk">Precious-metal prices move up and down and the value of your holdings can fall as well as rise. Nothing on this website is investment advice. Prices shown are indicative until confirmed at checkout.</p>
+<div class="legal"><span>© <span class="yr"></span> mgwapp. All rights reserved.</span><span><a href="terms-and-conditions.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy-policy.html">Privacy Policy</a> &nbsp;·&nbsp; Dubai - Jeddah</span></div></div></footer>
 <script src="js/main.js"></script></body></html>'''
 
 def faq(items):
     return '<div class="faq">' + "".join(f'<details class="rv"><summary>{q}</summary><p>{a}</p></details>' for q,a in items) + '</div>'
 FAQ_MAIN = [
  ("What is the minimum purchase?","You can buy gold from 100 AED in the UAE or 100 SAR in Saudi Arabia. Silver starts from 10."),
- ("Can I buy without adding funds first?","Yes. You can pay directly with your card or another payment method, without first adding money to your mgwapp Points."),
- ("How do I buy gold or silver?","Create an account in the app, add funds or choose a payment method, pick an amount or weight, and confirm. Your gold is added to your wallet."),
- ("Can I sell my gold for cash?","Not for cash. You can Vaultize your gold, which converts it into mgwapp Points that you can use to buy again, or you can redeem it as physical gold."),
- ("What is G-Miles and how does cancellation work?","G-Miles is a 12-month monthly saving plan. You start from 100 and go up in multiples of 100. You can cancel, but stopping before the full term may mean you lose some plan benefits."),
+ ("Can I buy without adding funds first?","Yes. You can pay directly with your card or another payment method, without first adding money to your wallet."),
+ ("How do I buy gold or silver?","Download the app, register, verify your identity (KYC), add your bank details, and choose an amount or weight to buy."),
+ ("Can I sell my gold for cash?","Not for cash. You can Vaultize your gold into mgwapp Points that you can use to buy again, or redeem it as physical gold or jewellery from our partners."),
+ (f"What is {PLAN} and can I stop it?",f"{PLAN} is our 12-month monthly gold plan. You start from 100 and go up in multiples of 100. You can stop it, but ending before the full term may mean you lose some plan benefits."),
+ ("Where can I redeem my gold?","With our redeem partners: Caratore in the UAE, and Regal Gold & Diamonds and Hira Gold & Diamonds. Availability and any fees are shown in the app before you confirm."),
 ]
+
 def widget(start="gold"):
+    CI = lambda s=False: f'<svg class="ci" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="url(#{"sC" if s else "gC"})"/><circle cx="16" cy="16" r="10" fill="none" stroke="{"#8c949b" if s else "#a8661a"}" stroke-opacity=".55" stroke-width="1.5"/></svg>'
+    CP = lambda s=False: f'<svg viewBox="0 0 34 42"><ellipse cx="17" cy="21" rx="12" ry="19" fill="url(#{"sC" if s else "gC"})" stroke="{"#8c949b" if s else "#a8661a"}" stroke-opacity=".5"/><ellipse cx="17" cy="21" rx="7" ry="13" fill="none" stroke="{"#8c949b" if s else "#a8661a"}" stroke-opacity=".45"/></svg>'
     return f'''<div class="appcard rv" id="app" data-start="{start}"><span class="demo" id="demo" style="display:none">Demo prices</span>
 <h3>Choose Your Wealth</h3>
-<div class="tabs" role="tablist"><button class="on" data-t="gold">{CI()}Buy Gold</button><button data-t="silver">{CI(True)}Buy Silver</button><button data-t="gm">G-Miles</button></div>
-<div class="live"><div class="pp">{COINPRICE()}<div><small>Gold /g</small><b><span class="cur">AED</span> <span id="pg">—</span></b></div></div><div class="pp">{COINPRICE(True)}<div><small>Silver /g</small><b><span class="cur">AED</span> <span id="ps">—</span></b></div></div></div>
+<div class="tabs" role="tablist"><button class="on" data-t="gold">{CI()}Buy Gold</button><button data-t="silver">{CI(True)}Buy Silver</button><button data-t="gm">{PLAN}</button></div>
+<div class="live"><div class="pp">{CP()}<div><small>Gold /g</small><b><span class="cur">AED</span> <span id="pg">—</span></b></div></div><div class="pp">{CP(True)}<div><small>Silver /g</small><b><span class="cur">AED</span> <span id="ps">—</span></b></div></div></div>
 <div id="p-buy"><div class="units"><label><input type="radio" name="unit" value="cur" checked> In <span class="cur">AED</span></label><label>In Grams <input type="radio" name="unit" value="g"></label></div>
 <div class="amountbox"><div class="l"><span class="cur">AED</span><input id="amt" type="number" inputmode="decimal" step="any" min="0" aria-label="Amount"></div><div class="r" id="side">0.00 gm</div></div>
 <div class="slider"><input type="range" id="rng" aria-label="Amount slider"></div><div class="minmax"><span id="minl"></span><span id="maxl"></span></div>
-<div class="chips" id="chips"></div><div class="hint" id="hint"></div><button class="btn" id="go" data-go>Proceed to Buy Gold</button></div>
+<div class="chips" id="chips"></div><div class="hint" id="hint"></div><button class="btn" id="go" data-app>Proceed to Buy Gold</button></div>
 <div id="p-gm" style="display:none"><div class="gmbox"><div><label>Monthly amount (<span class="cur">AED</span>)</label><div class="chips" style="margin:6px 0 0"><button class="gmchip on" data-v="100">100</button><button class="gmchip" data-v="250">250</button><button class="gmchip" data-v="500">500</button><button class="gmchip" data-v="1000">1000</button></div></div>
 <div><label>Frequency</label><select disabled><option>Monthly</option></select></div><div><label for="gmdate">Start date</label><input type="date" id="gmdate"></div><div><label>Period</label><select disabled><option>12 Months</option></select></div></div>
-<div class="hint">You will pay <b><span class="cur">AED</span> <span id="gmamt">100</span></b> every month for 12 months. Gold is bought at the price on each date.</div><button class="btn" data-go>Proceed</button></div></div>'''
-
-def steps(items):
-    return '<div class="steps">' + "".join(f'<div class="step rv"><div class="no">{i}</div><h3>{t}</h3><p>{d}</p>{IMG(im,t) if im else ""}</div>' for i,(t,d,im) in enumerate(items,1)) + '</div>'
-BUY = [("Create an account","Sign up in the mgwapp app and complete your ID verification.","media/cms-pages/setup/Create_an_Account_1_1.png"),("Add funds","Add money to your wallet with the payment method you prefer.","media/cms-pages/setup/Add_Fund_to_your_Wallet_1_1.png"),("Buy gold","Choose an amount, confirm, and your gold is added. You can also skip the wallet and pay directly.","media/cms-pages/setup/buy_gold_1_1.png")]
-VAULT = [("Check your balance","See your gold and silver balance and its live value in the app.","media/cms-pages/setup/mobile-1_c67JJgQ.png"),("Choose a quantity","Enter the grams to Vaultize, or pick 25%, 50%, 75% or 100%.","media/cms-pages/setup/mobile-2_cXgFO7S.png"),("Confirm","Confirm, and the value is added to your mgwapp Points.","media/cms-pages/setup/mobile-3_4sWrSPZ.png")]
-GM = [("Create a plan","Open G-Miles in the app and set your monthly amount (from 100, in multiples of 100) for 12 months.","media/cms-pages/setup/mobile-1_YdUAGOq.png"),("Fund the plan","Pay each monthly instalment with mgwapp Points or another payment method.","media/cms-pages/setup/mobile-2_3LBwnw8.png"),("Track your progress","Follow your plan in the app and receive your benefits after the final instalment.","media/cms-pages/setup/mobile-3_rDwku9L.png")]
-
-def badges():
-    return f'<div class="badges"><a href="#">{IMG("media/cms-pages/home/play_store.jpg","Get it on Google Play")}</a><a href="#">{IMG("media/cms-pages/home/app_store.jpg","Download on the App Store")}</a><a href="#">{IMG("media/cms-pages/home/app_gallery.jpg","Explore it on AppGallery")}</a></div>'
-def appband(title="Your gold, in your pocket."):
-    return f'''<section style="padding-top:0"><div class="wrap"><div class="appband rv"><div><span class="eyebrow" style="color:var(--navy)">Get the app</span><h2>{title}</h2><p class="lead" style="color:#2a3566">Download the mgwapp app and start building your wealth in minutes.</p>{badges()}</div>
-<div class="phoneimg">{IMG("media/cms-pages/home/MGW_Screen.png","mgwapp app screen")}<div class="mock" style="margin-top:-6px"><i class="a"></i><i class="b"></i><i class="c"></i></div></div></div></div></section>'''
+<div class="hint">You will pay <b><span class="cur">AED</span> <span id="gmamt">100</span></b> every month for 12 months. Gold is bought at the price on each date.</div><button class="btn" data-app>Start {PLAN} in the app</button></div></div>'''
 
 def page(title, desc, active, body):
     return HEAD(title+" | mgwapp", desc) + header(active) + "<main>" + body + "</main>" + FOOT
 
-def phero(h, p): return f'<section class="phero"><div class="wrap"><h1>{h}</h1><p class="lead">{p}</p></div></section>'
+ICON = {
+ "user":'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+ "shield":'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+ "bank":'<path d="M3 21h18M4 10h16M12 3 3 10M6 10v8M10 10v8M14 10v8M18 10v8"/>',
+ "bars":'<path d="M3 17h8l2-4H5zM13 17h8l-2-4h-6zM8 13h8l-2-4h-4z"/>',
+ "chart":'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>',
+ "gift":'<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9M7.5 8a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 1 1 0 5"/>'}
+def ico(n): return f'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{ICON[n]}</svg>'
+def stp(n,t,d,i): return f'<div class="stp rv"><span class="ico">{ico(i)}</span><div><h4>{t}<b>{n}</b></h4><p>{d}</p></div></div>'
 
-# ---------- home ----------
-home = page("mgwapp – Buy Gold & Silver Online, UAE & Saudi Arabia","Buy 24K gold and 99.9% silver from 100 AED / SAR at live prices. Redeem as physical gold and build gold monthly with G-Miles. mgwapp serves the UAE and Saudi Arabia.","","" + f'''
-<section class="hero"><div class="wrap hero-grid"><div class="rv"><span class="eyebrow">mgwapp · UAE &amp; KSA</span><h1>Invest in <span class="gt">gold</span> with mgwapp</h1>
-<p class="lead">Buy 24K gold and 99.9% silver from just 100 AED / SAR at live market prices, redeem it as physical gold, and build your gold every month with G-Miles.</p>
-<ul class="ticks"><li>Live prices, refreshed every 30 seconds</li><li>Redeem as physical gold in the UAE and Saudi Arabia</li><li>Build gold monthly with a G-Miles plan from 100</li></ul>
-<div class="qr">{IMG("media/cms-pages/home/mgw-qrcode.webp","QR code to download the app")}<div><b>Scan to download the mgwapp app</b><span>Available on Google Play, App Store and AppGallery</span></div></div></div>
-{widget()}</div></section>
+def mosaics():
+    gb = lambda: f'<svg viewBox="0 0 300 150">{art.bar(10,70,1.2)}{art.bar(70,36,1.2)}</svg>'
+    return f'''
+<div class="mosaic on" id="m-gs">
+ <div class="mc big"><div class="art"><svg viewBox="0 0 260 300"><g>{art2.phone(150).replace('<svg viewBox="0 0 210 430" width="150" class="phone"','<svg x="55" y="20" viewBox="0 0 210 430" width="150" class="phone"')}</g></svg></div><h3 style="font-size:1.4rem">Gold &amp; silver,<br>live in your pocket</h3><span class="tag">BOOK NOW</span></div>
+ <div class="mc gold"><div class="art"><svg viewBox="0 0 200 200">{art.coin(100,70,48)}{art.coin(60,120,30,True)}</svg></div><h3 style="margin-top:130px">Buy from 100 AED / SAR</h3></div>
+ <div class="mc violet"><div class="art"><svg viewBox="30 20 140 150">{art.stack(100,130,5,50,True)}</svg></div><h3 style="margin-top:130px">Silver from 10</h3></div>
+ <div class="mc wide row"><div class="art"><svg viewBox="0 0 300 150">{art.bar(10,70,1.2)}{art.bar(70,36,1.2)}</svg></div><div><h3>Real gold &amp; silver, bought online.</h3><p>One wallet for everything.</p></div></div>
+</div>
+<div class="mosaic" id="m-plan">
+ <div class="mc big"><div class="art"><svg viewBox="0 0 240 260">{art.stack(120,210,3,62)}{art.stack(120,130,5,40)}</svg></div><h3 style="font-size:1.4rem">{PLAN}:<br>save monthly, watch it grow</h3><a class="tag" href="{PLAN_FILE}">EXPLORE</a></div>
+ <div class="mc gold"><div class="art"><svg viewBox="0 0 200 200">{art.coin(100,90,52)}</svg></div><h3 style="margin-top:130px">From 100 a month</h3></div>
+ <div class="mc violet"><div class="art"><svg viewBox="0 0 200 200"><rect x="30" y="40" width="140" height="120" rx="18" fill="#fff"/><path d="M30 78h140" stroke="#7b8ff0" stroke-width="4"/><path d="M62 112l14 14 30-30" fill="none" stroke="#0f1a55" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 style="margin-top:130px">12 simple months</h3></div>
+ <div class="mc wide row"><div class="art"><svg viewBox="0 0 300 150">{art.bar(10,70,1.2)}{art.bar(70,36,1.2)}</svg></div><div><h3>Collect gold at the end of your plan.</h3><p>Set it once, save regularly.</p></div></div>
+</div>
+<div class="mosaic" id="m-gift">
+ <div class="mc big"><div class="art"><div style="height:100%;display:grid;place-items:center;width:100%">{art.necklace().replace("<svg","<svg style='height:80%;width:auto'",1)}</div></div><h3 style="font-size:1.4rem">Gift gold to<br>the people you love</h3><span class="tag">GIFT</span></div>
+ <div class="mc gold"><div class="art"><svg viewBox="0 0 200 200">{art.coin(100,90,50)}</svg></div><h3 style="margin-top:130px">A gift that lasts</h3></div>
+ <div class="mc violet"><div class="art"><svg viewBox="0 0 240 240">{art.ring().replace("<svg","<svg x='60' y='40' width='120' height='160'",1)}</svg></div><h3 style="margin-top:130px">Redeem as jewellery</h3></div>
+ <div class="mc wide row"><div class="art"><svg viewBox="0 0 300 150">{art.bar(10,70,1.2)}</svg></div><div><h3>Birthdays, weddings, Eid and more.</h3><p>Celebrate with real gold.</p></div></div>
+</div>'''
 
-<section><div class="wrap"><div class="panel tabwrap rv"><div class="head center"><span class="eyebrow">How it works</span><h2>Gold purchases, <span class="gt">hassle free</span></h2></div>
-<div class="center"><div class="tabsbar"><button class="on" data-tab="t-buy">Buy Gold</button><button data-tab="t-vault">Vaultize</button><button data-tab="t-gm">G-Miles</button></div></div>
-<div class="tabpanel on" id="t-buy">{steps(BUY)}</div><div class="tabpanel" id="t-vault">{steps(VAULT)}</div><div class="tabpanel" id="t-gm">{steps(GM)}</div></div></div></section>
+def pslides():
+    out = ""
+    for i,p in enumerate(PARTNERS):
+        fbs = [art.necklace, art.ring, art.bangle]
+        pics = "".join(f'<div class="pic"><div class="fb">{fbs[k]()}</div>{PIMG(u, p["name"]+" jewellery", hide=True)}</div>' for k,u in enumerate(p["pics"]))
+        out += f'''<div class="pslide{" on" if i==0 else ""}"><div><span class="plogo{" dark" if p.get("dark") else ""}">{PIMG(p["logo"], p["name"], fallback=p["name"])}</span><h2>{p["tag"]}</h2><p>{p["blurb"]}</p><a class="btn" href="{p["url"]}" target="_blank" rel="noopener">Explore {p["name"].split(" &")[0]}</a></div><div class="pics">{pics}</div></div>'''
+    return out
 
-<section style="padding-top:0"><div class="wrap"><div class="head center rv"><span class="eyebrow">Jewellery</span><h2>Shop by category</h2><p class="lead">Redeem your gold into jewellery from our collections.</p></div>
-<div class="cats"><a class="cat rv" href="#"><div class="art">{art.bangle()}</div><h3>Bangles</h3></a><a class="cat rv" href="#"><div class="art">{art.ring()}</div><h3>Rings</h3></a><a class="cat rv" href="#"><div class="art">{art.necklace()}</div><h3>Pendant</h3></a><a class="cat rv" href="#"><div class="art">{art.bracelet()}</div><h3>Bracelet</h3></a></div></div></section>
+FB = [art.necklace, art.ring, art.bangle, art.bracelet]
+def strip():
+    items = "".join(f'<div class="mitem"><div class="im"><div class="fb">{FB[k%4]()}</div>{PIMG(u, n+" by "+b, hide=True)}</div><small>{n} · {b}</small></div>' for k,(n,b,u) in enumerate(STRIP))
+    return f'<div class="marq"><div class="mtrack">{items}{items}</div></div>'
 
-<section style="padding-top:0"><div class="wrap"><div class="head center rv"><span class="eyebrow">Coins &amp; bars</span><h2>Trending collections</h2></div>
-<div class="prods">{"".join(f'<div class="prod rv"><div class="im">{IMG(p,"Gold product")}</div><div class="row"><b>{n}</b><button class="bell" aria-label="Notify me"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button></div></div>' for p,n in [("media/product_listing/Mobile-_Trending_Collections-163-200-01_LEqIkqn.png","Collection 1"),("media/product_listing/Mobile-_Trending_Collections-163-200-02.png","Collection 2"),("media/product_listing/Mobile-_Trending_Collections-163-200-03.png","Collection 3"),("media/product_listing/Mobile-_Trending_Collections-163-200-04.png","Collection 4")])}</div></div></section>
+reviews_html = ""
+if REVIEWS:
+    cards = "".join(f'<div class="rcard"><p>{r["text"]}</p><div class="st">{"★"*r.get("stars",5)}</div><b>{r["name"]}</b><br><small>{r["city"]}</small></div>' for r in REVIEWS)
+    reviews_html = f'<section class="reviews"><div class="wrap"><div class="sec-title rv"><h2>Read reviews, ride with confidence.</h2></div><div class="rcards">{cards}</div></div></section>'
 
-<section style="padding-top:0"><div class="wrap"><div class="plans rv"><div><span class="eyebrow" style="color:#9fb0ff">G-Miles</span><h2>Lucrative monthly plans</h2><p class="lead">Save a little every month and collect your gold at the end of the plan. Start from 100, set it up once, and save regularly.</p>
-<div class="feat3"><div>Start from 100 AED / SAR</div><div>Set up once and save regularly</div><div>Get 24K gold coins or bars</div></div><a class="btn" style="margin-top:26px" href="gmiles.html">Explore G-Miles</a></div><div class="art">{art.jar()}</div></div></div></section>
+stats = "".join(f'<div><b data-count>{a}</b><span>{b}</span></div>' for a,b in STATS)
 
-{appband()}
-<section style="padding-top:0"><div class="wrap"><div class="head center rv"><span class="eyebrow">FAQ</span><h2>Frequently asked questions</h2></div>{faq(FAQ_MAIN)}</div></section>''')
+home = page("mgwapp – Real Gold & Silver, Bought Online | UAE & Saudi Arabia","Buy real gold and silver online in the UAE and Saudi Arabia. One wallet for everything: buy, save monthly with Gold Bloom, and redeem as jewellery with our partners.","home",f'''
+<section class="hero2" aria-roledescription="carousel"><div class="slides">
+<div class="slide on"><div class="txt"><h1>Real gold &amp; silver,<br><em>bought online.</em></h1><p>One wallet for everything. Buy 24K gold and 99.9% silver from 100 AED / SAR at live prices.</p><div class="cta"><button class="btn btn-gold" data-app>Get The App</button><a class="btn btn-line" href="#products">Explore</a></div></div>{art2.hero1()}</div>
+<div class="slide"><div class="txt"><h1>{PLAN}:<br><em>watch your gold grow.</em></h1><p>Save a fixed amount every month for 12 months and let your gold bloom. Start from just 100.</p><div class="cta"><a class="btn btn-gold" href="{PLAN_FILE}">Start {PLAN}</a><button class="btn btn-line" data-app>Get The App</button></div></div>{art2.hero2()}</div>
+<div class="slide"><div class="txt"><h1>Turn digital gold into<br><em>real jewellery.</em></h1><p>Redeem with our trusted partners: Caratore, Regal Gold &amp; Diamonds and Hira Gold &amp; Diamonds.</p><div class="cta"><a class="btn btn-gold" href="#partners">See partners</a><button class="btn btn-line" data-app>Get The App</button></div></div>{art2.hero3()}</div>
+</div><div class="dots"><button class="on" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div></section>
+<div class="stats2 rv">{stats}</div>
 
-# ---------- buy pages ----------
-def buypage(metal):
-    G = metal=="gold"; n = "Gold" if G else "Silver"
-    return page(f"Buy {n} Online", f"Buy {'24K gold' if G else '99.9% silver'} online from {'100' if G else '10'} AED / SAR at live prices with mgwapp.", "g" if G else "s",
-     f'''<section class="hero"><div class="wrap hero-grid"><div class="rv"><span class="eyebrow">Buy {n}</span><h1>Buy <span class="gt">{n.lower()}</span> online, at live prices</h1>
-<p class="lead">{'Buy 24K gold' if G else 'Buy 99.9% fine silver'} from just {'100' if G else '10'} AED / SAR. Prices update every 30 seconds and you can redeem as physical gold in the UAE and Saudi Arabia.</p>
-<ul class="ticks"><li>Choose an amount or a weight in grams</li><li>Pay by card or with your wallet funds</li><li>Keep it in your wallet, Vaultize it, or redeem it</li></ul></div>{widget("gold" if G else "silver")}</div></section>
-<section><div class="wrap"><div class="head center rv"><span class="eyebrow">How to buy</span><h2>Buy {n.lower()} <span class="gt">hassle free</span></h2></div>{steps(BUY)}</div></section>
-<section style="padding-top:0"><div class="wrap"><div class="head center rv"><span class="eyebrow">FAQ</span><h2>Good to know</h2></div>{faq(FAQ_MAIN[:3])}</div></section>{appband()}''')
-buy_gold, buy_silver = buypage("gold"), buypage("silver")
+<section id="products"><div class="wrap"><div class="sec-title rv"><h2>Adding life to life</h2><p>Products and services that meet your needs today</p></div>
+<div class="ptabs"><button class="on" data-m="m-gs">Gold &amp; Silver</button><button data-m="m-plan">{PLAN}</button><button data-m="m-gift">GIFT</button></div>{mosaics()}</div></section>
 
-gmiles = page("G-Miles – Monthly Gold Savings Plan","Build gold every month with G-Miles from 100 AED / SAR over 12 months with mgwapp.","m",f'''
-<section class="hero"><div class="wrap hero-grid"><div class="rv"><span class="eyebrow">G-Miles</span><h1>Build your gold <span class="gt">every month</span></h1><p class="lead">A 12-month plan that buys gold for you each month. Start from 100 AED / SAR and go up in multiples of 100.</p>
-<ul class="ticks"><li>Set it up once and save regularly</li><li>Choose your monthly amount and start date</li><li>Get 24K gold coins or bars when the plan ends</li></ul></div>{widget("gm")}</div></section>
-<section><div class="wrap"><div class="head center rv"><span class="eyebrow">How it works</span><h2>Three steps to your <span class="gt">G-Miles plan</span></h2></div>{steps(GM)}</div></section>
-<section style="padding-top:0"><div class="wrap"><div class="head center rv"><span class="eyebrow">FAQ</span><h2>About G-Miles</h2></div>{faq([("What is G-Miles?","G-Miles is a systematic investment plan (SIP): you pay a fixed amount every month for 12 months, and the accumulated funds buy gold at the end of the plan."),("What is the minimum amount?","You can start from 100 AED / SAR per month, in multiples of 100."),("Can I cancel my plan?","Yes, but cancelling before the full term may mean you lose some benefits of the plan.")])}</div></section>{appband()}''')
+<section style="padding-top:0"><div class="wrap"><div class="split"><div class="rv"><span class="eyebrow">Calculator</span><h2>See what your <span class="gt">money buys</span></h2><p class="lead">Move the slider, check the weight, then finish your purchase in the app. Prices follow the live market and the final price is confirmed at checkout.</p></div>{widget()}</div></div></section>
 
-about = page("About mgwapp","mgwapp makes buying, saving and redeeming gold simple, transparent and secure in the UAE and Saudi Arabia.","a",f'''
-<section class="hero"><div class="wrap hero-grid"><div class="rv"><span class="eyebrow">About us</span><h1>Empowering your wealth with <span class="gt">digital gold</span></h1><p class="lead">mgwapp lets you buy, save and redeem 24K gold and 99.9% silver from your phone, with live prices and a clear record of every transaction.</p><a class="btn" href="get-started.html">Get Started Now</a>
-<div class="stats"><div class="stat"><b>24K</b><span>Certified gold</span></div><div class="stat"><b>From 100</b><span>AED / SAR</span></div><div class="stat"><b>30 s</b><span>Live price updates</span></div></div></div>
-<div class="phoneimg rv">{IMG("media/cms-pages/about/mobile.png","mgwapp app")}<div class="mock"><i class="a"></i><i class="b"></i><i class="c"></i></div></div></div></section>
-<section><div class="wrap"><div class="head center rv"><span class="eyebrow">What we stand for</span><h2>Built on trust</h2></div><div class="cards3">
-<div class="card rv"><div class="ic">{art.icon("lock")}</div><h3>Security</h3><p>Strong encryption and multi-factor login protect your account, backed by regular security reviews and monitoring.</p></div>
-<div class="card rv"><div class="ic">{art.icon("coin")}</div><h3>Transparency</h3><p>Live prices, an instant view of your portfolio value, and a full history of every transaction.</p></div>
-<div class="card rv"><div class="ic">{art.icon("bolt")}</div><h3>Accessibility</h3><p>Buy, Vaultize or track your gold any time, on any device, 24/7.</p></div></div></div></section>
-<section style="padding-top:0"><div class="wrap split"><div class="rv"><span class="eyebrow">Our mission</span><h2>Gold made <span class="gt">accessible</span></h2><p class="lead">We want gold investment to be available to everyone through a secure, transparent and easy-to-use platform. By combining trust, technology and convenience, we help people build and preserve their wealth.</p></div>
-<div class="rv" style="text-align:center"><svg viewBox="0 0 300 260" style="max-width:340px;margin-inline:auto">{art.stack(150,200,7,70)}</svg></div></div></section>
-<section style="padding-top:0"><div class="wrap"><div class="head center rv"><span class="eyebrow">Your questions answered</span><h2>Buy Gold · Vaultize · G-Miles</h2></div>{faq(FAQ_MAIN)}</div></section>
-{appband("Start building your financial legacy.")}''')
+<section class="pslider" id="partners" aria-roledescription="carousel" style="padding:0">{pslides()}<button class="parr l" aria-label="Previous">‹</button><button class="parr r" aria-label="Next">›</button><div class="pdots"><button class="on"></button><button></button><button></button></div></section>
 
-redeem = page("Redeem Your Gold","Redeem your gold as physical metal in the UAE and Saudi Arabia with mgwapp.","r",f'''
-{phero("Redeem your gold","Turn the gold you own in mgwapp into physical gold, collected in the country where your account is registered.")}
-<section style="padding-top:0"><div class="wrap"><div class="cards3">
-<div class="card rv"><div class="ic">{art.icon("id")}</div><h3>1. Log in</h3><p>Sign in to your mgwapp account. Redemption is available to verified accounts.</p></div>
-<div class="card rv"><div class="ic">{art.icon("coin")}</div><h3>2. Choose what to redeem</h3><p>Pick the available coin or bar size. Denominations, availability and any fees are shown before you confirm.</p></div>
-<div class="card rv"><div class="ic">{art.icon("box")}</div><h3>3. Collect</h3><p>Receive confirmation of your collection or delivery details, and collect your gold with valid ID.</p></div></div>
-<div class="center rv" style="margin-top:34px"><a class="btn" href="get-started.html">Log in to redeem</a></div></div></section>{appband()}''')
+<section><div class="wrap"><div class="titleline rv"><h2>Adding life to life</h2></div></div>{strip()}</section>
 
-getstarted = page("Get Started","Download the mgwapp app or log in to start buying gold and silver.","",f'''
-{phero("Get started with mgwapp","Download the app to create your account and start buying gold and silver.")}
-<section style="padding-top:0"><div class="wrap"><div class="panel center rv"><div class="qr" style="margin:0 auto 24px">{IMG("media/cms-pages/home/mgw-qrcode.webp","QR code")}<div style="text-align:left"><b>Scan to download</b><span>Point your phone camera at the code</span></div></div>{badges().replace('class="badges"','class="badges" style="justify-content:center"')}<p class="hint" style="margin-top:22px">Developers: connect your web login here (see README).</p></div></div></section>''')
+<section class="how" id="how" style="padding-top:20px"><div class="wrap"><div class="howbar rv"><h2>How mgwapp Works?</h2><p>Your Gold Journey, Simplified</p></div>
+<div class="circle"><div class="col l">{stp(1,"REGISTER","Create your mgwapp account in a few simple steps.","user")}{stp(2,"VERIFY (KYC)","Verify your identity securely to unlock your gold journey.","shield")}{stp(3,"ADD BANK DETAILS","Connect your bank account for seamless transactions.","bank")}</div>
+<div class="mid rv">{art2.howphone()}</div>
+<div class="col r">{stp(4,"BUY GOLD / SILVER","Choose your preferred way to buy gold or silver instantly.","bars")}{stp(5,"MANAGE YOUR GOLD","Track your holdings, live prices and transactions in real time.","chart")}{stp(6,"REDEEM","Convert your digital gold into physical gold or silver products.","gift")}</div></div></div></section>
 
-def post(slug,title,excerpt,paras):
-    body = "".join(f"<p>{p}</p>" for p in paras)
-    return slug, page(title,excerpt,"",f'''{phero(title,"December 2026 · mgwapp")}<section style="padding-top:0"><div class="wrap"><article class="article rv">{body}<p><em>This article is for general information only and is not investment advice. Gold prices can fall as well as rise.</em></p><p><a class="btn" href="blogs.html">Back to blogs</a></p></article></div></section>''')
-POSTS=[
- post("blog-digital-gold","Why digital gold deserves a place in a long-term plan","A look at why many savers hold some gold alongside other assets.",["Gold has been used as a store of value for centuries, and many people keep a small share of their savings in it to balance other assets.","Digital gold makes this easier. Instead of travelling to a shop, you can buy small amounts from 100 AED or SAR, see the live price, and keep a record of every purchase in one place.","Prices still move up and down, so it helps to think in years rather than days, and to buy regularly in small amounts. A monthly G-Miles plan is one way to do that without trying to time the market."]),
- post("blog-back-to-school","Back to school: an easy way to start saving gold for your child","How small, regular gold purchases can build a future fund.",["Many parents want to set something aside for their children but do not know where to start.","Buying gold in small amounts, for example through a monthly plan, lets you build a balance over time without a large first payment.","Choose an amount you can keep up every month, check your balance in the app, and decide later whether to hold it, Vaultize it or redeem it as physical gold."]),
- post("blog-best-platform","How to choose a platform to buy gold online in the UAE and Saudi Arabia","What to check before you buy gold online.",["Before choosing a platform, check how prices are shown, whether the purity is stated, what the fees are, and how you can redeem or withdraw.","Look for clear terms, a visible company name and licence details, and support you can reach by phone or email.","mgwapp shows live prices per gram, states 24K gold and 99.9% silver, and lets you redeem physical gold in the country where your account is registered."]),
- post("blog-how-to-buy","How to buy digital gold in the UAE and Saudi Arabia: a step-by-step guide","From signing up to owning your first gram.",["First, download the mgwapp app and create an account. You will be asked to verify your identity.","Second, pick gold or silver, enter an amount in AED or SAR or a weight in grams, and check the live price.","Third, pay with your card or wallet funds and confirm. Your gold appears in your wallet straight away, and you can add more, Vaultize it, or redeem it later."]),
-]
-blogs = page("Blogs","Guides and articles about buying, saving and redeeming gold with mgwapp.","",f'''{phero("Blogs","Guides and ideas for building your wealth with gold.")}<section style="padding-top:0"><div class="wrap"><div class="blog">{"".join(f'<a class="post rv" href="{s}.html"><div class="pimg"><svg viewBox="0 0 140 140">{art.stack(70,100,4,34)}</svg></div><div class="pb"><time>December 2026</time><h3>{t}</h3><p>{e}</p></div></a>' for (s,_),(t,e) in zip(POSTS,[("Why digital gold deserves a place in a long-term plan","A look at why many savers hold some gold alongside other assets."),("Back to school: an easy way to start saving gold for your child","How small, regular gold purchases can build a future fund."),("How to choose a platform to buy gold online in the UAE and Saudi Arabia","What to check before you buy gold online."),("How to buy digital gold in the UAE and Saudi Arabia: a step-by-step guide","From signing up to owning your first gram.")]))}</div></div></section>''')
+<section style="padding-top:20px"><div class="wrap"><div class="trust rv"><span class="lbl">Trusted Partners</span><div class="tlogos">{"".join(f'<a class="{"dark" if p.get("dark") else ""}" href="{p["url"]}" target="_blank" rel="noopener" aria-label="{p["name"]}">{PIMG(p["logo"], p["name"], fallback=p["name"])}</a>' for p in PARTNERS)}</div></div></div></section>
+{reviews_html}
+<section id="faq"><div class="wrap"><div class="sec-title rv"><h2>Frequently asked questions</h2></div>{faq(FAQ_MAIN)}</div></section>''')
 
-contact = page("Contact Us","Contact the mgwapp team in Dubai and Jeddah for help with buying gold, vault storage or G-Miles.","",f'''{phero("Contact us","Our team is here to help with gold purchases, Vault storage and G-Miles plans.")}
-<section style="padding-top:0"><div class="wrap"><div class="contact">
-<div class="card rv"><h3>United Arab Emirates</h3><p><b>Caratore Jewellery Trading L.L.C</b><br>Office OF-204, Heirs Abdul Rahman Bin Faris Building, Al Murar, Dubai</p><a href="tel:+97142549088">+971 4 254 9088</a><a href="mailto:support@mgwapp.com">support@mgwapp.com</a></div>
-<div class="card rv"><h3>Kingdom of Saudi Arabia</h3><p><b>Caratore Company</b><br>Jeddah, Kingdom of Saudi Arabia</p><a href="tel:+966558821916">+966 55 882 1916</a><a href="https://wa.me/966558821916">WhatsApp us</a><a href="mailto:support@mgwapp.com">support@mgwapp.com</a></div></div></div></section>''')
-
-stores = page("Our Stores","mgwapp offices and partner stores in the UAE and Saudi Arabia.","",f'''{phero("Our stores","Find our offices and partner stores.")}
-<section style="padding-top:0"><div class="wrap"><div class="filters"><button class="on" data-f="all">All</button><button data-f="dubai">Dubai</button><button data-f="jeddah">Jeddah</button></div>
-<div class="store rv" data-c="dubai"><h3>Dubai office</h3><p>Office OF-204, Heirs Abdul Rahman Bin Faris Building, Al Murar, Dubai, UAE<br><a href="tel:+97142549088" style="color:var(--accent)">+971 4 254 9088</a></p></div>
-<div class="store rv" data-c="jeddah"><h3>Jeddah office</h3><p>Jeddah, Kingdom of Saudi Arabia<br><a href="tel:+966558821916" style="color:var(--accent)">+966 55 882 1916</a></p></div>
-<p class="hint">Partner redemption stores will be listed here soon.</p></div></section>''')
+# ------- Gold Bloom page -------
+STEPS = [("Create a plan",f"Open {PLAN} in the app and set your monthly amount (from 100, in multiples of 100) for 12 months."),("Fund each month","Pay each monthly instalment with your wallet or another payment method."),("Watch it bloom","Follow your plan in the app and receive your benefits after the final instalment.")]
+bloom = page(f"{PLAN} – Monthly Gold Savings Plan",f"{PLAN}: save from 100 AED / SAR a month for 12 months and build your gold with mgwapp.","plan",f'''
+<section class="hero2" style="padding:0"><div class="slides" style="min-height:560px"><div class="slide on"><div class="txt"><h1>{PLAN}:<br><em>save monthly, watch it grow.</em></h1><p>A 12-month plan that buys gold for you every month. Start from 100 AED / SAR and go up in multiples of 100.</p><div class="cta"><button class="btn btn-gold" data-app>Start in the app</button></div></div>{art2.hero2()}</div></div></section>
+<section><div class="wrap split"><div class="rv"><span class="eyebrow">Plan it</span><h2>Plant monthly,<br><span class="gt">collect gold</span></h2><p class="lead">Pick an amount, a start date and let {PLAN} do the rest.</p></div>{widget("gm")}</div></section>
+<section style="padding-top:0"><div class="wrap"><div class="sec-title rv"><h2>Three steps to your {PLAN}</h2></div><div class="steps">{"".join(f'<div class="step rv"><div class="no">{i}</div><h3>{t}</h3><p>{d}</p></div>' for i,(t,d) in enumerate(STEPS,1))}</div></div></section>
+<section style="padding-top:0"><div class="wrap"><div class="sec-title rv"><h2>About {PLAN}</h2></div>{faq([(f"What is {PLAN}?",f"{PLAN} is a 12-month monthly plan: you pay a fixed amount each month and gold is bought for you at the price on each date."),("What is the minimum amount?","From 100 AED / SAR per month, in multiples of 100."),("Can I cancel?","Yes, but cancelling before the full term may mean you lose some benefits of the plan.")])}</div></section>''')
 
 exec(open("legal_part.py").read())
-out = {"index.html":home,"buy-gold.html":buy_gold,"buy-silver.html":buy_silver,"gmiles.html":gmiles,"about.html":about,"redeem.html":redeem,"get-started.html":getstarted,"blogs.html":blogs,"contact.html":contact,"stores.html":stores,"terms-and-conditions.html":terms,"privacy-policy.html":privacy}
-for s,c in POSTS: out[s+".html"]=c
+OLD = glob.glob("*.html")
+out = {"index.html":home, PLAN_FILE:bloom, "terms-and-conditions.html":terms, "privacy-policy.html":privacy}
 for n,c in out.items(): open(n,"w").write(c)
-import os
-for old in ("terms.html","privacy.html"):
-    if os.path.exists(old): os.remove(old)
+for f in OLD:
+    if f not in out: os.remove(f); print("removed old page", f)
 print(len(out),"pages")

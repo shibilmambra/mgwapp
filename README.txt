@@ -1,20 +1,18 @@
-mgwapp.com – static website (HTML/CSS/JS)
+mgwapp.com – static website (HTML/CSS/JS), team design
+Pages: index (one-pager), gold-bloom (monthly plan, formerly G-Miles), terms-and-conditions, privacy-policy.
+Rebuild after edits:  python3 build.py   (settings at the top of build.py: PLAN name, STATS, REVIEWS, PARTNERS)
 
-Pages: index, about, buy-gold, buy-silver, gmiles, redeem, get-started, blogs (+4 articles), contact, stores,
-terms-and-conditions, privacy-policy. Rebuild after edits with: python3 build.py
+GET THE APP: every "Get The App" / "Start in the app" button opens a country picker (UAE or KSA).
+ iPhone/iPad -> App Store, Android -> Google Play, desktop -> both store buttons. Links are in CONFIG.APPS in js/main.js.
+ UAE = MyGoldWallet, KSA = MGW KSA.
 
-BEFORE GO-LIVE (dev team)
-1. Images are temporarily hot-linked from mgwksa.com (QR, app screens, setup steps, product photos, store badges).
-   Download them, put them in /img and update paths in build.py (function IMG). Create mgwapp's own QR code and badges.
-2. Logo: a placeholder mark + "mgwapp" wordmark is used. Replace with the official logo (build.py header/FOOT, favicon.svg).
-3. Prices: js/main.js CONFIG.API_BASE is empty so DEMO prices are shown, labelled "Demo prices".
-   Set it to your price server (GET /price/XAU/AED). Checkout always confirms the final price.
-4. CONFIG.APP_URL / get-started.html: connect to your web login or app store links. Social and store links are "#".
-5. Trending collection tiles have no prices/names: connect to your catalogue.
-6. Terms and Privacy are a DRAFT: have a UAE / Saudi lawyer review. Blog posts are general information only.
-7. Jeddah street address is missing: add it in contact.html / stores.html / legal_part.py.
-
-IMAGES: run `python3 get_images.py` once (needs internet) -> saves all 19 images into img/mgw/. Replace files that still show
-"MGW"/mgwksa/mygoldwallet branding (QR code mgw-qrcode.webp, MGW_Screen.png, app screenshots, store badges) with mgwapp versions
-using the same file names.
-PRICES: set API_BASE in js/main.js to your price server (goldapi_python/app.py: Metals-API first, GoldAPI.io fallback).
+BEFORE GO-LIVE
+1. Prices: set API_BASE in js/main.js to the price server (shows "Demo prices" until then).
+2. Partner images: Regal logo is already included in img/partners. Run get_partner_images.py once to save the rest (Caratore, Hira, jewellery photos).
+   once to save them into img/partners/ and upload that folder. Get each partner's OK to use their assets.
+3. STATS (21M+, 50,000+, 24K, "100% insured and Shariah compliant") come from the team's design: confirm every figure,
+   and have a Shariah certificate/insurance document before publishing the last one.
+4. REVIEWS is empty on purpose (no invented testimonials). Add real ones to REVIEWS in build.py to show the section.
+5. "GIFT" tab wording is generic: confirm gifting really exists in the app. Social links are "#".
+6. Terms and Privacy are a draft: have a UAE / Saudi lawyer review. Jeddah street address still missing.
+7. Delete old pages from the repo (about, blogs, buy-gold, buy-silver, contact, redeem, stores, gmiles, get-started).

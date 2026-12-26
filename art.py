@@ -27,7 +27,7 @@ def coin(cx, cy, r=34, silver=False, mark="M", rot=0):
     return f'''<g transform="translate({cx} {cy}) rotate({rot})"><ellipse cx="3" cy="{r+4}" rx="{r*.9}" ry="5" fill="#000" opacity=".12"/>
 <circle r="{r}" fill="url(#{g})" stroke="{ring}" stroke-opacity=".55" stroke-width="1.5"/>
 <circle r="{r*.72}" fill="none" stroke="{ring}" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="2 3"/>
-<text y="{r*.2}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="{r*.62}" fill="{ring}" fill-opacity=".85">{mark}</text></g>'''
+<image href="img/mgw-mark-{"silver" if silver else "gold"}.png" x="{-r*.46}" y="{-r*.46}" width="{r*.92}" height="{r*.92}"/></g>'''
 
 def stack(cx, cy, n=5, r=34, silver=False):
     g = "sC" if silver else "gC"; ring = "#8c949b" if silver else "#a8661a"; out = ""

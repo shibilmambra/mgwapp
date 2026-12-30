@@ -40,7 +40,7 @@ def HEAD(title, desc):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"></head><body>{art.DEFS}{art2.SHARED}'''
+<link rel="stylesheet" href="css/style.css?v=4"></head><body>{art.DEFS}{art2.SHARED}'''
 
 def header(active=""):
     root = "" if active == "home" else "index.html"
@@ -66,7 +66,7 @@ FOOT = f'''{MODAL}<footer><div class="wrap"><div class="fgrid">
 <div><h4>Say hello</h4><ul><li><p>Dubai: <a href="tel:+97142549088">+971 4 254 9088</a></p></li><li><p>Saudi: <a href="tel:+966558821916">+966 55 882 1916</a></p></li><li><a href="mailto:support@mgwapp.com">support@mgwapp.com</a></li></ul></div></div>
 <p class="risk">Precious-metal prices move up and down and the value of your holdings can fall as well as rise. Nothing on this website is investment advice. Prices shown are indicative until confirmed at checkout.</p>
 <div class="legal"><span>© <span class="yr"></span> mgwapp. All rights reserved.</span><span><a href="terms-and-conditions.html">Terms &amp; Conditions</a> &nbsp;·&nbsp; <a href="privacy-policy.html">Privacy Policy</a> &nbsp;·&nbsp; Dubai - Jeddah</span></div></div></footer>
-<script src="js/main.js"></script></body></html>'''
+<script src="js/main.js?v=4"></script></body></html>'''
 
 def faq(items):
     return '<div class="faq">' + "".join(f'<details class="rv"><summary>{q}</summary><p>{a}</p></details>' for q,a in items) + '</div>'

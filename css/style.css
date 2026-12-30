@@ -384,3 +384,28 @@ footer .brand img.logo{height:54px}
  .slide.bn .cta{justify-content:center}
 }
 @media (max-width:640px){.bnhero .slides{min-height:600px}}
+
+/* ---- mobile banner fix ---- */
+@media (max-width:1040px){
+ .slide.bn{padding:0!important;align-content:stretch;justify-content:flex-start}
+ .slide.bn picture{width:100%}
+ .slide.bn .bnimg{width:100%;aspect-ratio:16/10;object-fit:cover}
+ .slide.bn .bnimg.b1{object-position:82% 40%}
+ .slide.bn .bnimg.b2{object-position:73% 50%}
+ .slide.bn .bnimg.b3{object-position:84% 40%}
+ .slide.bn .txt{padding:20px 0 64px;width:92%}
+ .bnhero .slides{min-height:640px}
+}
+@media (max-width:640px){
+ .slide.bn .bnimg{aspect-ratio:4/4.6}
+ .slide.bn .bnimg.b1{object-position:80% 40%}
+ .slide.bn .bnimg.b2{object-position:72% 50%}
+ .slide.bn .bnimg.b3{object-position:82% 35%}
+ .slide.bn h1{font-size:1.75rem;margin-bottom:10px}
+ .slide.bn p{font-size:.95rem;margin-bottom:18px}
+ .slide.bn .txt{padding:16px 0 56px}
+ .bnhero .slides{min-height:calc(115vw + 330px)}
+ .bnhero .dots{bottom:46px}
+}
+
+@media (min-width:641px) and (max-width:1040px){.bnhero .slides{min-height:calc(62.5vw + 380px)}.bnhero .dots{bottom:50px}}

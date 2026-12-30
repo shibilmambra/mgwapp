@@ -2,7 +2,7 @@ import art, art2, os, glob
 
 PLAN = "Gold Bloom"          # <- renamed SIP plan (was G-Miles). Change here to rename everywhere.
 PLAN_FILE = "gold-bloom.html"
-STATS = [("Đ21M+","In gold and silver sold"),("50,000+","Savers across the UAE"),("24K","Certified 999.9 pure gold"),("100%","Insured and Shariah compliant")]   # from team design: VERIFY before launch
+STATS = [("30,000+","Savers across the Middle East"),("24K","Certified 999.9 pure gold"),("99.99%","Pure silver")]
 REVIEWS = []   # add {"name","city","text","stars"} items to show the customer-reviews section (left empty on purpose: no invented testimonials)
 
 PARTNERS = [
@@ -150,10 +150,10 @@ if REVIEWS:
 stats = "".join(f'<div><b data-count>{a}</b><span>{b}</span></div>' for a,b in STATS)
 
 home = page("mgwapp – Real Gold & Silver, Bought Online | UAE & Saudi Arabia","Buy real gold and silver online in the UAE and Saudi Arabia. One wallet for everything: buy, save monthly with Gold Bloom, and redeem as jewellery with our partners.","home",f'''
-<section class="hero2" aria-roledescription="carousel"><div class="slides">
-<div class="slide on"><div class="txt"><h1>Real gold &amp; silver,<br><em>bought online.</em></h1><p>One wallet for everything. Buy 24K gold and 99.9% silver from 100 AED / SAR at live prices.</p><div class="cta"><button class="btn btn-gold" data-app>Get The App</button><a class="btn btn-line" href="#products">Explore</a></div></div>{art2.hero1()}</div>
-<div class="slide"><div class="txt"><h1>{PLAN}:<br><em>watch your gold grow.</em></h1><p>Save a fixed amount every month for 12 months and let your gold bloom. Start from just 100.</p><div class="cta"><a class="btn btn-gold" href="{PLAN_FILE}">Start {PLAN}</a><button class="btn btn-line" data-app>Get The App</button></div></div>{art2.hero2()}</div>
-<div class="slide"><div class="txt"><h1>Turn digital gold into<br><em>real jewellery.</em></h1><p>Redeem with our trusted partners: Caratore, Regal Gold &amp; Diamonds and Hira Gold &amp; Diamonds.</p><div class="cta"><a class="btn btn-gold" href="#partners">See partners</a><button class="btn btn-line" data-app>Get The App</button></div></div>{art2.hero3()}</div>
+<section class="hero2 bnhero" aria-roledescription="carousel"><div class="slides">
+<div class="slide bn on"><picture><source media="(max-width:1040px)" srcset="img/hero/slide-1-m.webp"><img class="bnimg" src="img/hero/slide-1.webp" alt="Woman checking her gold wallet on her phone" width="2400" height="1350"></picture><div class="txt"><h1>Real gold &amp; silver,<br><em>bought online.</em></h1><p>One wallet for everything. Buy 24K gold and 99.99% silver from 100 AED / SAR at live prices.</p><div class="cta"><button class="btn btn-gold" data-app>Get The App</button><a class="btn btn-line" href="#products">Explore</a></div></div></div>
+<div class="slide bn"><picture><source media="(max-width:1040px)" srcset="img/hero/slide-2-m.webp"><img class="bnimg" src="img/hero/slide-2.webp" alt="Shopper carrying Caratore bags" width="2400" height="1350" loading="lazy"></picture><div class="txt"><h1>Turn digital gold into<br><em>real jewellery.</em></h1><p>Redeem with our trusted partners: Caratore, Regal Gold &amp; Diamonds and Hira Gold &amp; Diamonds.</p><div class="cta"><a class="btn btn-gold" href="#partners">See partners</a><button class="btn btn-line" data-app>Get The App</button></div></div></div>
+<div class="slide bn"><picture><source media="(max-width:1040px)" srcset="img/hero/slide-3-m.webp"><img class="bnimg" src="img/hero/slide-3.webp" alt="Woman using the app in Dubai" width="2400" height="1350" loading="lazy"></picture><div class="txt"><h1>{PLAN}:<br><em>watch your gold grow.</em></h1><p>Save a fixed amount every month for 12 months and let your gold bloom. Start from just 100.</p><div class="cta"><a class="btn btn-gold" href="{PLAN_FILE}">Start {PLAN}</a><button class="btn btn-line" data-app>Get The App</button></div></div></div>
 </div><div class="dots"><button class="on" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div></section>
 <div class="stats2 rv">{stats}</div>
 
